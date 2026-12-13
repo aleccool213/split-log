@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { OmTimeSeriesChart, type ChartSeries } from "@omarchy/ui/react";
+import { formatRatio, type EfficiencyPoint } from "@/lib/efficiency";
 import { formatDate, formatMetersFull, formatSplit } from "@/lib/format";
 import type { WeeklyPoint, Workout } from "@/lib/workouts";
 import { inferredSplit } from "@/lib/workouts";
@@ -96,5 +97,110 @@ export function DistanceChart({ workouts }: { workouts: Workout[] }) {
       height={240}
       series={series}
     />
+  );
+}
+
+function dateTick(iso: string): string {
+  return iso.slice(5);
+}
+
+/** Linked sessions only. Values are the live efficiency points, not a stored series. */
+export function EfficiencyCharts({ points }: { points: EfficiencyPoint[] }) {
+  const efficiency = useMemo<ChartSeries[]>(
+    () => [
+      {
+        key: "wPerBpm",
+        label: "W/bpm",
+        points: points.map((p) => ({
+          label: dateTick(p.sessionDate),
+          value: p.wattsPerBpm,
+          tip: `${formatRatio(p.wattsPerBpm)} W/bpm · ${formatDate(p.sessionDate)} · ${p.avgHr} bpm`,
+        })),
+      },
+    ],
+    [points],
+  );
+  const pace = useMemo<ChartSeries[]>(
+    () => [
+      {
+        key: "pace",
+        label: "Pace",
+        points: points.map((p) => ({
+          label: dateTick(p.sessionDate),
+          value: Math.round(p.splitSeconds * 10) / 10,
+          tip: `${formatSplit(p.splitSeconds)} /500m · ${p.wattsRounded} W`,
+        })),
+      },
+    ],
+    [points],
+  );
+  const watts = useMemo<ChartSeries[]>(
+    () => [
+      {
+        key: "watts",
+        label: "Watts",
+        points: points.map((p) => ({
+          label: dateTick(p.sessionDate),
+          value: p.wattsExact,
+          tip: `${formatRatio(p.wattsExact, 2)} W · ${formatSplit(p.splitSeconds)} /500m`,
+        })),
+      },
+    ],
+    [points],
+  );
+  const heart = useMemo<ChartSeries[]>(
+    () => [
+      {
+        key: "hr",
+        label: "Avg HR",
+        points: points.map((p) => ({
+          label: dateTick(p.sessionDate),
+          value: p.avgHr,
+          tip: `${p.avgHr} bpm · ${formatDate(p.sessionDate)}`,
+        })),
+      },
+    ],
+    [points],
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <OmTimeSeriesChart
+        title="Aerobic efficiency"
+        unit="watts per bpm, linked sessions"
+        kind="line"
+        format="fixed2"
+        markers
+        series={efficiency}
+      />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <OmTimeSeriesChart
+          title="Pace"
+          unit="/500m"
+          note="Lower is faster, so the axis runs fast at the top."
+          kind="line"
+          format="clock"
+          reverseY
+          markers
+          series={pace}
+        />
+        <OmTimeSeriesChart
+          title="Watts"
+          unit="from the /500m split"
+          kind="line"
+          format="fixed1"
+          markers
+          series={watts}
+        />
+      </div>
+      <OmTimeSeriesChart
+        title="Average heart rate"
+        unit="bpm, Apple Health"
+        kind="line"
+        format="int"
+        markers
+        series={heart}
+      />
+    </div>
   );
 }
