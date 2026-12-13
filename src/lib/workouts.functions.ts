@@ -10,6 +10,7 @@ import {
 import { loadFileSettings } from "@/lib/settings-file";
 import { loadLifetime } from "@/lib/lifetime-file";
 import { notFound } from "@tanstack/react-router";
+import { sessionAgainstCohort } from "@/lib/efficiency";
 import { sessionInsights } from "@/lib/insights";
 import { raceRivals } from "@/lib/race";
 import {
@@ -156,6 +157,7 @@ export const getWorkout = createServerFn({ method: "GET" })
     return {
       workout,
       insights,
+      health: sessionAgainstCohort(workout, workouts),
       rivals: raceRivals(workout, workouts, insights.baseline),
       prevSlug: workouts[i - 1]?.slug ?? null,
       nextSlug: workouts[i + 1]?.slug ?? null,

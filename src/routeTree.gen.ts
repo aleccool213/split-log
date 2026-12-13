@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as EfficiencyRouteImport } from './routes/efficiency'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SessionSlugRouteImport } from './routes/session.$slug'
@@ -19,6 +20,11 @@ import { Route as ApiCronSyncRouteImport } from './routes/api/cron/sync'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EfficiencyRoute = EfficiencyRouteImport.update({
+  id: '/efficiency',
+  path: '/efficiency',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HistoryRoute = HistoryRouteImport.update({
@@ -49,6 +55,7 @@ const ApiCronSyncRoute = ApiCronSyncRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/efficiency': typeof EfficiencyRoute
   '/history': typeof HistoryRoute
   '/settings': typeof SettingsRoute
   '/session/$slug': typeof SessionSlugRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/efficiency': typeof EfficiencyRoute
   '/history': typeof HistoryRoute
   '/settings': typeof SettingsRoute
   '/session/$slug': typeof SessionSlugRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/efficiency': typeof EfficiencyRoute
   '/history': typeof HistoryRoute
   '/settings': typeof SettingsRoute
   '/session/$slug': typeof SessionSlugRoute
@@ -76,6 +85,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/efficiency'
     | '/history'
     | '/settings'
     | '/session/$slug'
@@ -84,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/efficiency'
     | '/history'
     | '/settings'
     | '/session/$slug'
@@ -92,6 +103,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/efficiency'
     | '/history'
     | '/settings'
     | '/session/$slug'
@@ -101,6 +113,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EfficiencyRoute: typeof EfficiencyRoute
   HistoryRoute: typeof HistoryRoute
   SettingsRoute: typeof SettingsRoute
   SessionSlugRoute: typeof SessionSlugRoute
@@ -115,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/efficiency': {
+      id: '/efficiency'
+      path: '/efficiency'
+      fullPath: '/efficiency'
+      preLoaderRoute: typeof EfficiencyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/history': {
@@ -157,6 +177,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EfficiencyRoute: EfficiencyRoute,
   HistoryRoute: HistoryRoute,
   SettingsRoute: SettingsRoute,
   SessionSlugRoute: SessionSlugRoute,
