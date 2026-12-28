@@ -6,13 +6,16 @@ export async function getRegistration(): Promise<ServiceWorkerRegistration | nul
   try {
     return await navigator.serviceWorker.ready;
   } catch {
-    return navigator.serviceWorker.getRegistration();
+    return (await navigator.serviceWorker.getRegistration()) ?? null;
   }
 }
 
 export function isIosDevice(): boolean {
   if (typeof navigator === "undefined") return false;
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
 }
 
 export function isStandalonePwa(): boolean {
@@ -71,11 +74,12 @@ export function pushEnvironment(): PushEnv {
   };
 }
 
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
+function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
   const raw = atob(base64);
-  const output = new Uint8Array(raw.length);
+  const buffer = new ArrayBuffer(raw.length);
+  const output = new Uint8Array(buffer);
   for (let i = 0; i < raw.length; i += 1) output[i] = raw.charCodeAt(i);
   return output;
 }
@@ -130,7 +134,8 @@ export async function enableNotifications(): Promise<NotificationPermission> {
 export async function sendDebugNotification(): Promise<void> {
   await ensurePermission();
   const reg = await getRegistration();
-  if (!reg) throw new Error("Service worker did not register. Reopen the Home Screen app and try again.");
+  if (!reg)
+    throw new Error("Service worker did not register. Reopen the Home Screen app and try again.");
   await reg.showNotification("Split Log — local test", {
     body: "Local banner from the open app. Use Send server test to hit the locked-phone path.",
     icon: "/favicon.svg",

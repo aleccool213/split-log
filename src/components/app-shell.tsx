@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { History, LayoutDashboard, SlidersHorizontal } from "lucide-react";
+import { HeartPulse, History, LayoutDashboard, SlidersHorizontal } from "lucide-react";
 import { OmPageHeader, type OmNavItem } from "@omarchy/ui/react";
 import { SplitMark } from "@/components/mark";
 import { ShareButton } from "@/components/share-button";
@@ -11,6 +11,7 @@ import { shareBoardPayload } from "@/lib/share";
 const NAV = [
   { to: "/", label: "Board", icon: LayoutDashboard },
   { to: "/history", label: "Logbook", icon: History },
+  { to: "/efficiency", label: "Efficiency", icon: HeartPulse },
   { to: "/settings", label: "Settings", icon: SlidersHorizontal },
 ] as const;
 
@@ -41,7 +42,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         actions={
           <>
             <RefreshButton />
-            <ShareButton payload={shareBoardPayload()} label="Share board" iconOnly variant="ghost" />
+            <ShareButton
+              payload={shareBoardPayload()}
+              label="Share board"
+              iconOnly
+              variant="ghost"
+            />
           </>
         }
         renderLink={(item, children, props) => (

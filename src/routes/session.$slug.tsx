@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { OmStat, OmStatGrid } from "@omarchy/ui/react";
 import { AppShell } from "@/components/app-shell";
+import { AppleHealthCard } from "@/components/apple-health-card";
 import { PacingCard } from "@/components/pacing-card";
 import { RowMap } from "@/components/row-map";
 import { ShareButton } from "@/components/share-button";
@@ -43,7 +44,7 @@ const BADGE: Record<VerdictTone, "primary" | "outline" | "warn"> = {
 };
 
 function SessionPage() {
-  const { workout, insights, rivals, prevSlug, nextSlug } = Route.useLoaderData();
+  const { workout, insights, health, rivals, prevSlug, nextSlug } = Route.useLoaderData();
   const { baseline: base, verdict } = insights;
   const split = inferredSplit(workout);
   const watts = inferredWatts(workout);
@@ -126,6 +127,8 @@ function SessionPage() {
             )}
           </OmStat>
         </OmStatGrid>
+
+        <AppleHealthCard workout={workout} health={health} />
 
         <RowMap
           distanceM={workout.distanceM}
